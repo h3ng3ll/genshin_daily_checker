@@ -1,0 +1,14 @@
+services:
+  checker:
+    build: .
+    image: genshin-daily-checker:latest
+    container_name: genshin-daily-checker
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+      HEADLESS: "true"
+    volumes:
+      - ./data:/data
+    init: true
+    ipc: host
+    restart: unless-stopped
