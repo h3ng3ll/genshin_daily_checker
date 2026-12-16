@@ -2,6 +2,7 @@ import cron from 'node-cron';
 import { runCheckin } from './checkin';
 import { config } from './config';
 import { log } from './logger';
+import { LoginError } from './login';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -13,6 +14,10 @@ async function runWithRetry(): Promise<boolean> {
       return true;
     } catch (err) {
       log.error(err instanceof Error ? err.message : String(err));
+      if (err instanceof LoginError) {
+        log.info('Not retrying: repeated login attempts get the account rate-limited.');
+        return false;
+      }
       if (attempt < config.maxAttempts) {
         const delay = config.retryBaseDelayMs * attempt;
         log.info(`Retrying in ${delay / 1000}s...`);

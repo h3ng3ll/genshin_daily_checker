@@ -89,8 +89,8 @@ export async function screenshot(page: Page, name: string): Promise<void> {
     const file = path.join(config.debugDir, `${Date.now()}_${name}.png`);
     await page.screenshot({ path: file, fullPage: true });
     log.info(`Screenshot: ${file}`);
-  } catch {
-    log.warn('Could not take screenshot.');
+  } catch (err) {
+    log.warn(`Could not take screenshot: ${err instanceof Error ? err.message : String(err)}`);
   }
 }
 

@@ -87,7 +87,9 @@ export async function runCheckin(): Promise<CheckinOutcome> {
   try {
     return await performCheckin(page);
   } finally {
-    await saveSession(context).catch(() => undefined);
+    await saveSession(context).catch((err) => {
+      log.warn(`Could not save session: ${err instanceof Error ? err.message : String(err)}`);
+    });
     await holdWindowIfDebug();
     await browser.close();
   }
